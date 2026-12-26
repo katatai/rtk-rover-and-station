@@ -40,7 +40,7 @@ constexpr char     OTA_MANIFEST_URL[]    = "https://iot.katatai.com/ota/manifest
 constexpr uint32_t OTA_CHECK_INTERVAL_MS = 300000UL;  // 5 minutes (stationary only)
 ```
 
-The OTA server is `https://iot.katatai.com/ota` (the `ota` service of the katatai Swarm IoT stack, deployed from the `mqtt-monitoring` repo). Until 0.15.0 it was `https://rtk-ota.top/firmware/...`, which was decommissioned on 2026-12-07 after the base station updated to 0.15.1 through the new server.
+The OTA server is `https://iot.katatai.com/ota` (the `ota` service of the katatai Swarm IoT stack, deployed from the `iot` repo). Until 0.15.0 it was `https://rtk-ota.top/firmware/...`, which was decommissioned on 2026-12-07 after the base station updated to 0.15.1 through the new server.
 
 | What | URL |
 |------|-----|
@@ -49,7 +49,7 @@ The OTA server is `https://iot.katatai.com/ota` (the `ota` service of the katata
 | Bench manifest (`env:stationary-bench`, `BENCH_BUILD`) | `https://iot.katatai.com/ota/bench/manifest.json` |
 | Bench binary | `https://iot.katatai.com/ota/bench/stationary.bin` |
 
-The content still lives in the `rtk-ota-server` repo under `firmware/` (with `/firmware/...` urls). The only way to release it to `iot.katatai.com` is `mqtt-monitoring/deploy/swarm/deploy.sh ota`: it takes the **committed** `firmware/` directory of `rtk-ota-server` (the whole directory, production manifest included), rewrites the manifest urls from `/firmware/` to `/ota/`, checks every url and md5, and rolls the `iot_ota` service.
+The content still lives in the `rtk-ota-server` repo under `firmware/` (with `/firmware/...` urls). The only way to release it to `iot.katatai.com` is `iot/deploy/swarm/deploy.sh ota`: it takes the **committed** `firmware/` directory of `rtk-ota-server` (the whole directory, production manifest included), rewrites the manifest urls from `/firmware/` to `/ota/`, checks every url and md5, and rolls the `iot_ota` service.
 
 Set your OTA credentials in `src/secrets.cpp`:
 
@@ -233,7 +233,7 @@ echo "Next: commit and push to trigger deployment."
 2. Update `CHANGELOG.md` with the new version and changes
 3. Run `./build.sh` from the OTA server repo
 4. Commit the updated `.bin` files and `manifest.json`
-5. Release to `iot.katatai.com` with `mqtt-monitoring/deploy/swarm/deploy.sh ota` (needs `KATATAI_HOST`). Pushing `rtk-ota-server` `main` only keeps the repo in sync; it releases nothing
+5. Release to `iot.katatai.com` with `iot/deploy/swarm/deploy.sh ota` (needs `KATATAI_HOST`). Pushing `rtk-ota-server` `main` only keeps the repo in sync; it releases nothing
 6. Within one check interval the base station fetches the new manifest, sees a different version, downloads, verifies the MD5, flashes, and reboots. Rovers update at their next boot with WiFi (the CYD: hotspot on at power-up)
 
 ### Testing locally

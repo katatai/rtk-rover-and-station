@@ -34,7 +34,7 @@ The linked breakout is silkscreened `URTK1.2` and carries a `ZED-F9P-01B-01` mod
 ### 1. Clone and configure secrets
 
 ```bash
-git clone https://github.com/olivernadj/rtk-rover-and-station.git
+git clone https://github.com/katatai/rtk-rover-and-station.git
 cd rtk-rover-and-station
 cp src/secrets.h.example src/secrets.h
 cp src/secrets.cpp.example src/secrets.cpp
@@ -255,7 +255,7 @@ Stationary firmware for a bare ESP32-S3 with no ZED-F9P, for testing MQTT, NTRIP
 - `-D GNSS_MOCK` (`src/gnss_mock.cpp`): fake TIME-mode data near the real base (fix_type 5, carr_soln 0, siv ~24, small jitter) and valid RTCM3 at 1 Hz into the broadcaster's ring buffer: 1006 (antenna position), 1029 (text with a sequence number) and 1230 every 5 s, ~150 B/s. The 1029 padding matters: the caster relays a ~30 B/s source only in ~3 s bunches.
 - `-D BENCH_BUILD`: the bench caster list from `secrets.cpp` (a test mountpoint such as `BENCH1`, **never** the production mountpoint: one base per mountpoint) and the bench OTA manifest `firmware/bench/manifest.json`.
 
-Neither flag is in `env:stationary`; with them absent the production image is unchanged. Check the stream with the hand-off tools in `mqtt-monitoring/deploy/swarm/clients/rtk`: `uv run mock_rover.py --mountpoint BENCH1 --duration 120` (expect 0 gaps) and `uv run watch.py`.
+Neither flag is in `env:stationary`; with them absent the production image is unchanged. Check the stream with the hand-off tools in `iot/deploy/swarm/clients/rtk`: `uv run mock_rover.py --mountpoint BENCH1 --duration 120` (expect 0 gaps) and `uv run watch.py`.
 
 ## Measured Accuracy
 
