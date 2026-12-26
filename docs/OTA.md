@@ -49,7 +49,7 @@ The OTA server is `https://iot.katatai.com/ota` (the `ota` service of the katata
 | Bench manifest (`env:stationary-bench`, `BENCH_BUILD`) | `https://iot.katatai.com/ota/bench/manifest.json` |
 | Bench binary | `https://iot.katatai.com/ota/bench/stationary.bin` |
 
-The content still lives in the `rtk-ota-server` repo under `firmware/` (with `/firmware/...` urls). The only way to release it to `iot.katatai.com` is `iot/deploy/swarm/deploy.sh ota`: it takes the **committed** `firmware/` directory of `rtk-ota-server` (the whole directory, production manifest included), rewrites the manifest urls from `/firmware/` to `/ota/`, checks every url and md5, and rolls the `iot_ota` service.
+The manifests are committed in the `iot` repo under `deploy/ota/firmware/`; the binaries are in private GitHub Releases of that repo. **Never publish the binaries on this public repo: the credentials from `src/secrets.cpp` are compiled into them.** The only way to release to `iot.katatai.com` is `iot/deploy/swarm/deploy.sh ota`: it downloads the binaries the **committed** manifests pin (production and bench), checks every url and md5, and rolls the `iot_ota` service.
 
 Set your OTA credentials in `src/secrets.cpp`:
 
@@ -66,7 +66,7 @@ Remove `-D OTA_ENABLED` from `build_flags` (or just don't add it). The OTA sourc
 
 `CHANGELOG.md` in the firmware repo is the single source of truth for the firmware version. The PlatformIO build script `read_version.py` extracts the latest version from the first `## [x.y.z]` heading (skipping `[Unreleased]`) and injects it as `-D FW_VERSION="x.y.z"` at compile time. This version appears in MQTT metrics as the `fw_version` label.
 
-The OTA server's `build.sh` also reads from the same `CHANGELOG.md` to set the version in the manifest.
+`build.sh` in `iot/deploy/ota` also reads from the same `CHANGELOG.md` to set the version in the manifest.
 
 ## Setting up your own OTA server
 
@@ -75,7 +75,7 @@ The OTA server is a simple static file server (nginx) running in Docker. It serv
 ### Directory structure
 
 ```
-rtk-ota-server/
+ota-server/
 ├── Dockerfile
 ├── .htpasswd
 ├── nginx.conf
@@ -231,16 +231,16 @@ echo "Next: commit and push to trigger deployment."
 
 1. Make firmware changes in `rtk-rover-and-station`
 2. Update `CHANGELOG.md` with the new version and changes
-3. Run `./build.sh` from the OTA server repo
-4. Commit the updated `.bin` files and `manifest.json`
-5. Release to `iot.katatai.com` with `iot/deploy/swarm/deploy.sh ota` (needs `KATATAI_HOST`). Pushing `rtk-ota-server` `main` only keeps the repo in sync; it releases nothing
+3. Run `iot/deploy/ota/build.sh` (`--bench` for the bench rig): it builds, stores the binaries in a private GitHub Release and updates the manifest
+4. Commit the updated `manifest.json` in `iot`
+5. Release to `iot.katatai.com` with `iot/deploy/swarm/deploy.sh ota` (needs `KATATAI_HOST`). A push or a GitHub Release alone updates no device
 6. Within one check interval the base station fetches the new manifest, sees a different version, downloads, verifies the MD5, flashes, and reboots. Rovers update at their next boot with WiFi (the CYD: hotspot on at power-up)
 
 ### Testing locally
 
 ```bash
-docker build -t rtk-ota-server .
-docker run -p 8080:8080 rtk-ota-server
+docker build -t ota-server .
+docker run -p 8080:8080 ota-server
 
 # Should return 401 (auth required)
 curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/firmware/manifest.json
